@@ -2,36 +2,70 @@ package com.example.forgepath.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Core Brand Colors
-val PaperBackground = Color(0xFFF7F9FB)
-val SurfaceWhite = Color(0xFFFFFFFF)
-val PrimaryOrange = Color(0xFFFF7E33) // Vibrant Forge Orange
-val SecondaryAmber = Color(0xFFFFB300) // Glowing Metal Amber
-val SuccessGreen = Color(0xFF43D39E)
-val WarningRed = Color(0xFFFF5F5F)
-val DeepBlack = Color(0xFF1D1E20)
+// ── Modern Tech Palette (Sleek Zinc / Neon Accents) ─────────────────
 
-// Semantic Tints (Glassmorphism + Tactile support)
-val PrimaryOrangeTint = PrimaryOrange.copy(alpha = 0.12f)
-val SecondaryAmberTint = SecondaryAmber.copy(alpha = 0.12f)
+val PrimaryBlue = Color(0xFF3B82F6)      // Vibrant HyperBlue
+val SecondaryCyan = Color(0xFF06B6D4)    // Electric Cyan
+val AccentIndigo = Color(0xFF8B5CF6)     // Neon Indigo
+val SuccessGreen = Color(0xFF10B981)     // Smooth Emerald
+val WarningRed = Color(0xFFEF4444)       // Crisp Rose/Red
+val ErrorRed = Color(0xFFDC2626)         // Crimson Error
+val WarningAmber = Color(0xFFF59E0B)     // Soft Amber
+val InfoBlue = Color(0xFF3B82F6)         // Info
+
+// ── Background & Surfaces (Modern Zinc Dark Mode) ───────────────────
+
+val BaseBackground = Color(0xFF09090B)   // True OLED Zinc Black
+val SurfaceDark = Color(0xFF18181B)      // Elevated Zinc Surface
+val SurfaceLighter = Color(0xFF27272A)   // Floating Card Surface
+val BorderColor = Color(0xFF3F3F46)      // Muted Zinc Border
+
+// ── Text Colors ─────────────────────────────────────────────────────
+
+val TextPrimary = Color(0xFFFAFAFA)      // Slate White
+val TextSecondary = Color(0xFFA1A1AA)    // Muted Zinc Steel
+val TextMuted = Color(0xFF71717A)        // Deep Zinc Dust
+
+// ── Ghostly White Light Mode Palette ─────────────────────────────────
+
+val LightBackground = Color(0xFFF8FAFC)  // Crisp Slate White
+val LightSurface = Color(0xFFFFFFFF)     // Pure Glass Surface
+val LightBorder = Color(0xFFE2E8F0)      // Slate Border
+val LightTextPrimary = Color(0xFF0F172A) // Deep Navy Primary
+val LightTextSecondary = Color(0xFF475569) // Muted Slate Support
+val LightTextMuted = Color(0xFF94A3B8)   // Ghostly Slate Dust
+
+// ── Subject Tints (For Bento Cards) ─────────────────────────────────
+
+val PhysicsTint = PrimaryBlue.copy(alpha = 0.12f)
+val ChemistryTint = SuccessGreen.copy(alpha = 0.12f)
+val MathematicsTint = AccentIndigo.copy(alpha = 0.12f)
+
+// ── Claymorphism & Glass Effects (Ultra-Smooth) ─────────────────────
+
+val GlassStroke = Color.White.copy(alpha = 0.08f)
+val GlassHighlight = Color.White.copy(alpha = 0.04f)
+val ShadowDark = Color.Black.copy(alpha = 0.8f)
+val ClayShadowLight = Color.White.copy(alpha = 0.03f)
+val ClayShadowDark = Color.Black.copy(alpha = 0.6f)
+
+// ── Legacy / Refactoring Mapping ─────────────────────────────────────
+val BackgroundBase = BaseBackground
+val CardSurface = SurfaceDark
+val ElevatedSurface = SurfaceLighter
+val PrimaryText = TextPrimary
+val SecondaryText = TextSecondary
+val MutedText = TextMuted
+
+val DeepBlack = BaseBackground
+val SurfaceWhite = SurfaceDark
+val PaperBackground = BaseBackground
+val PrimaryViolet = PrimaryBlue
+val PrimaryVioletTint = PhysicsTint
+val PrimaryOrange = SecondaryCyan
+val PrimaryOrangeTint = ChemistryTint
+val SecondaryCoral = AccentIndigo
 val SuccessGreenTint = SuccessGreen.copy(alpha = 0.12f)
-val WarningRedTint = WarningRed.copy(alpha = 0.12f)
 
-// Vibrant Mesh Tints
-val PrimaryVibrantTint = PrimaryOrange.copy(alpha = 0.08f)
-val SecondaryVibrantTint = SecondaryAmber.copy(alpha = 0.08f)
-val TertiaryGold = Color(0xFFFFD700)
-val TertiaryGoldTint = TertiaryGold.copy(alpha = 0.06f)
-
-// Structural Colors
-val TextDark = Color(0xFF2D3436)
-val TextMuted = Color(0xFF64748B)
-val ShadowColor = Color(0xFF0F172A).copy(alpha = 0.12f)
-val PrimaryShadow = Color(0xFF8B4513) // Saddle Brown for Forge depth
-val SoftGlass = Color(0xFFFFFFFF).copy(alpha = 0.7f)
-
-// Aliases for compatibility during migration
-val PrimaryViolet = PrimaryOrange
-val PrimaryVioletTint = PrimaryOrangeTint
-val SecondaryCoral = SecondaryAmber
-val SecondaryCoralTint = SecondaryAmberTint
+val SoftGlass = Color.White.copy(alpha = 0.05f)
+val ShadowColor = Color.Black.copy(alpha = 0.5f)

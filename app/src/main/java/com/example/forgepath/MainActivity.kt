@@ -4,19 +4,30 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.ui.Modifier
 import androidx.compose.animation.*
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.EaseInOutQuart
-import androidx.navigation.compose.*
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import com.example.forgepath.ui.components.*
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.forgepath.ui.navigation.Screen
 import com.example.forgepath.ui.screens.*
 import com.example.forgepath.ui.theme.ForgePathTheme
+import com.example.forgepath.ui.viewmodel.*
 
+/**
+ * JEEPath Main Activity.
+ * Orchestrates the application lifecycle and high-level navigation.
+ */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -27,174 +38,213 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    val navController = rememberNavController()
+                    JEEPathAppNavigation()
+                }
+            }
+        }
+    }
+}
 
-                    NavHost(
-                        navController = navController,
-                        startDestination = Screen.Splash.route,
-                        enterTransition = { 
-                            slideInHorizontally(initialOffsetX = { 1000 }, animationSpec = tween(500, easing = EaseInOutQuart)) + fadeIn(animationSpec = tween(500))
-                        },
-                        exitTransition = { 
-                            slideOutHorizontally(targetOffsetX = { -1000 }, animationSpec = tween(500, easing = EaseInOutQuart)) + fadeOut(animationSpec = tween(500))
-                        },
-                        popEnterTransition = { 
-                            slideInHorizontally(initialOffsetX = { -1000 }, animationSpec = tween(500, easing = EaseInOutQuart)) + fadeIn(animationSpec = tween(500))
-                        },
-                        popExitTransition = { 
-                            slideOutHorizontally(targetOffsetX = { 1000 }, animationSpec = tween(500, easing = EaseInOutQuart)) + fadeOut(animationSpec = tween(500))
-                        }
-                    ) {
-                        // S1: Splash
-                        composable(Screen.Splash.route) {
-                            SplashScreen(
-                                onNavigateToLogin = {
-                                    navController.navigate(Screen.Login.route) {
-                                        popUpTo(Screen.Splash.route) { inclusive = true }
-                                    }
-                                }
-                            )
-                        }
+@Composable
+fun JEEPathAppNavigation() {
+    val navController = rememberNavController()
+    
+    // Shared ViewModels
+    val settingsViewModel: SettingsViewModel = viewModel()
+    val practiceViewModel: PracticeViewModel = viewModel()
+    val subjectViewModel: SubjectViewModel = viewModel()
+    val dashboardViewModel: DashboardViewModel = viewModel()
+    val onboardingViewModel: OnboardingViewModel = viewModel()
 
-                        // S2: Login
-                        composable(Screen.Login.route) {
-                            LoginScreen(
-                                onLoginSuccess = {
-                                    navController.navigate(Screen.Role.route)
-                                }
-                            )
-                        }
+    val user = settingsViewModel.user
 
-                        // S3: Role Selection
-                        composable(Screen.Role.route) {
-                            RoleSelectionScreen(
-                                onStudentSelected = {
-                                    navController.navigate(Screen.StudentHome.route) {
-                                        popUpTo(Screen.Role.route) { inclusive = true }
-                                    }
-                                },
-                                onFacultySelected = {
-                                    navController.navigate(Screen.FacultyHome.route) {
-                                        popUpTo(Screen.Role.route) { inclusive = true }
-                                    }
-                                }
-                            )
-                        }
-
-                        // S4: Student Home
-                        composable(Screen.StudentHome.route) {
-                            StudentHomeScreen(
-                                onNavigateToAILearn = { navController.navigate(Screen.AILearn.route) },
-                                onNavigateToScanPath = { navController.navigate(Screen.ScanPath.route) },
-                                onNavigateToLiveLearn = { navController.navigate(Screen.LiveLearn.route) },
-                                onNavigateToMasteryMode = { navController.navigate(Screen.MasteryMode.route) },
-                                onNavigateToProgressPath = { navController.navigate(Screen.ProgressPath.route) },
-                                onNavigateToDailyForge = { navController.navigate(Screen.DailyForge.route) },
-                                onNavigateToCertificates = { navController.navigate(Screen.Certificates.route) },
-                                onNavigateToLeaderboard = { navController.navigate(Screen.Leaderboard.route) }
-                            )
-                        }
-
-                        // S5: Faculty Home
-                        composable(Screen.FacultyHome.route) {
-                            FacultyHomeScreen(
-                                onNavigateToDeployQuiz = { navController.navigate(Screen.DeployQuiz.route) }
-                            )
-                        }
-
-                        // S6: Deploy Quiz
-                        composable(Screen.DeployQuiz.route) {
-                            DeployQuizScreen()
-                        }
-
-                        // S7: AI Learn
-                        composable(Screen.AILearn.route) {
-                            AILearnScreen(onBack = { navController.navigateUp() })
-                        }
-
-                        // S8: Scan Path
-                        composable(Screen.ScanPath.route) {
-                            ScanPhysicsScreen(onScanSuccess = { topic, diff, count ->
-                                navController.navigate(Screen.MasteryMode.createRoute(topic, diff, count))
-                            })
-                        }
-
-                        // S9: Live Learn
-                        composable(Screen.LiveLearn.route) {
-                            LiveQuizScreen(
-                                onSyncSuccess = { navController.navigateUp() },
-                                onSyncFail = { navController.navigateUp() }
-                            )
-                        }
-
-                        // S10: Mastery Mode
-                        composable(
-                            Screen.MasteryMode.route,
-                            arguments = listOf(
-                                navArgument("topic") { type = NavType.StringType },
-                                navArgument("diff") { type = NavType.IntType },
-                                navArgument("count") { type = NavType.IntType }
-                            )
-                        ) { backStackEntry ->
-                            val topic = backStackEntry.arguments?.getString("topic") ?: "Physics"
-                            val diff = backStackEntry.arguments?.getInt("diff") ?: 1
-                            val count = backStackEntry.arguments?.getInt("count") ?: 3
-                            PhysicsPlaygroundScreen(
-                                topic = topic,
-                                difficulty = diff,
-                                count = count,
-                                onMissionComplete = { score, total, history ->
-                                    navController.navigate(Screen.Results.createRoute(score, total, history))
-                                }
-                            )
-                        }
-
-                        // S11: Progress Path
-                        composable(Screen.ProgressPath.route) {
-                            ProgressPathScreen(onBack = { navController.navigateUp() })
-                        }
-
-                        // S12: Daily Forge
-                        composable(Screen.DailyForge.route) {
-                            DailyForgeScreen(onBack = { navController.navigateUp() })
-                        }
-
-                        // S13: Certificates Placeholder
-                        composable(Screen.Certificates.route) {
-                            CertificateScreen(
-                                onBackToHome = {
-                                    navController.navigate(Screen.StudentHome.route) {
-                                        popUpTo(Screen.StudentHome.route) { inclusive = true }
-                                    }
-                                }
-                            )
-                        }
-
-                        // S14: Leaderboard
-                        composable(Screen.Leaderboard.route) {
-                            LeaderboardScreen(onBack = { navController.navigateUp() })
-                        }
-
-                        composable(
-                            Screen.Results.route,
-                            arguments = listOf(
-                                navArgument("score") { type = NavType.IntType },
-                                navArgument("total") { type = NavType.IntType },
-                                navArgument("history") { type = NavType.StringType }
-                            )
-                        ) { backStackEntry ->
-                            val score = backStackEntry.arguments?.getInt("score") ?: 0
-                            val total = backStackEntry.arguments?.getInt("total") ?: 0
-                            val history = backStackEntry.arguments?.getString("history") ?: ""
-                            ResultsScreen(
-                                score = score,
-                                total = total,
-                                history = history,
-                                onNavigateToCertificate = { navController.navigate(Screen.Certificates.route) },
-                                onBack = { navController.navigateUp() }
-                            )
-                        }
+    CompositionLocalProvider(
+        LocalDarkModeEnabled provides user.isDarkMode,
+        LocalHapticEnabled provides user.hapticFeedbackEnabled
+    ) {
+        ForgePathTheme(darkTheme = user.isDarkMode) {
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = MaterialTheme.colorScheme.background
+            ) {
+                NavHost(
+                    navController = navController,
+                    startDestination = Screen.Splash.route,
+                    enterTransition = {
+                        slideInHorizontally(
+                            initialOffsetX = { 1000 },
+                            animationSpec = tween(500, easing = EaseInOutQuart)
+                        ) + fadeIn(animationSpec = tween(500))
+                    },
+                    exitTransition = {
+                        slideOutHorizontally(
+                            targetOffsetX = { -1000 },
+                            animationSpec = tween(500, easing = EaseInOutQuart)
+                        ) + fadeOut(animationSpec = tween(500))
+                    },
+                    popEnterTransition = {
+                        slideInHorizontally(
+                            initialOffsetX = { -1000 },
+                            animationSpec = tween(500, easing = EaseInOutQuart)
+                        ) + fadeIn(animationSpec = tween(500))
+                    },
+                    popExitTransition = {
+                        slideOutHorizontally(
+                            targetOffsetX = { 1000 },
+                            animationSpec = tween(500, easing = EaseInOutQuart)
+                        ) + fadeOut(animationSpec = tween(500))
                     }
+                ) {
+                    // ─── Splash ─────────────────────────────────
+                    composable(Screen.Splash.route) {
+                        SplashScreen(
+                            onSplashFinished = {
+                                navController.navigate(Screen.Onboarding.route) {
+                                    popUpTo(Screen.Splash.route) { inclusive = true }
+                                }
+                            }
+                        )
+                    }
+
+                    // ─── Onboarding ─────────────────────────────
+                    composable(Screen.Onboarding.route) {
+                        OnboardingScreen(
+                            viewModel = onboardingViewModel,
+                            onComplete = {
+                                navController.navigate(Screen.HomeDashboard.route) {
+                                    popUpTo(Screen.Onboarding.route) { inclusive = true }
+                                }
+                            }
+                        )
+                    }
+
+                    // ─── Home Dashboard ─────────────────────────
+                    composable(Screen.HomeDashboard.route) {
+                        HomeDashboardScreen(
+                            viewModel = dashboardViewModel,
+                            onNavigateToSubjects = { navController.navigate(Screen.SubjectSelection.route) },
+                            onNavigateToMockTest = { navController.navigate(Screen.MockTestConfig.route) },
+                            onNavigateToFormulas = { navController.navigate(Screen.FormulaRevision.route) },
+                            onNavigateToConcepts = { navController.navigate(Screen.ConceptRevision.route) },
+                            onNavigateToDailyChallenge = { navController.navigate(Screen.DailyChallenge.route) },
+                            onNavigateToProgress = { navController.navigate(Screen.ProgressDashboard.route) },
+                            onNavigateToSettings = { navController.navigate(Screen.Settings.route) },
+                            onNavigateToSavedTests = { navController.navigate(Screen.SavedTests.route) },
+                            onNavigateToBookmarks = { navController.navigate(Screen.BookmarkedQuestions.route) },
+                            onNavigateToMissionPath = { subjectId -> navController.navigate(Screen.MissionPath.createRoute(subjectId)) }
+                        )
+                    }
+
+                    // ─── Subject Selection ──────────────────────
+                    composable(Screen.SubjectSelection.route) {
+                        SubjectSelectionScreen(
+                            onBack = { navController.navigateUp() },
+                            onSubjectSelected = { subject ->
+                                navController.navigate(Screen.ChapterList.createRoute(subject))
+                            }
+                        )
+                    }
+
+                    // ─── Chapter List ───────────────────────────
+                    composable(
+                        Screen.ChapterList.route,
+                        arguments = listOf(navArgument("subjectId") { type = NavType.StringType })
+                    ) { backStackEntry ->
+                        val subjectId = backStackEntry.arguments?.getString("subjectId") ?: "physics"
+                        ChapterListScreen(
+                            subjectId = subjectId,
+                            viewModel = subjectViewModel,
+                            onBack = { navController.navigateUp() },
+                            onChapterClick = { chapterId ->
+                                navController.navigate(Screen.PracticeSetup.createRoute(subjectId, chapterId))
+                            },
+                            onNavigateToMissionPath = { id ->
+                                navController.navigate(Screen.MissionPath.createRoute(id))
+                            }
+                        )
+                    }
+
+                    // ─── Practice Setup ─────────────────────────
+                    composable(
+                        Screen.PracticeSetup.route,
+                        arguments = listOf(
+                            navArgument("subjectId") { type = NavType.StringType },
+                            navArgument("chapterId") { type = NavType.StringType }
+                        )
+                    ) { backStackEntry ->
+                        val subjectId = backStackEntry.arguments?.getString("subjectId") ?: "physics"
+                        val chapterId = backStackEntry.arguments?.getString("chapterId") ?: ""
+                        PracticeSetupScreen(
+                            subjectId = subjectId,
+                            chapterId = chapterId,
+                            practiceViewModel = practiceViewModel,
+                            subjectViewModel = subjectViewModel,
+                            onBack = { navController.navigateUp() },
+                            onStartTest = {
+                                navController.navigate(Screen.ExamPractice.route)
+                            }
+                        )
+                    }
+
+                    // ─── Exam Practice ──────────────────────────
+                    composable(Screen.ExamPractice.route) {
+                        ExamPracticeScreen(
+                            viewModel = practiceViewModel,
+                            onComplete = {
+                                navController.navigate(Screen.TestResultModel.route)
+                            },
+                            onExit = { navController.navigateUp() }
+                        )
+                    }
+
+                    // ─── Test Result ────────────────────────────
+                    composable(Screen.TestResultModel.route) {
+                        TestResultScreen(
+                            viewModel = practiceViewModel,
+                            onDone = {
+                                navController.navigate(Screen.HomeDashboard.route) {
+                                    popUpTo(Screen.HomeDashboard.route) { inclusive = true }
+                                }
+                            }
+                        )
+                    }
+
+                    // Support Screens...
+                    composable(Screen.DailyChallenge.route) { 
+                        DailyChallengeScreen(
+                            viewModel = viewModel(),
+                            onBack = { navController.navigateUp() },
+                            onStartChallenge = { /* Navigate or handle start challenge */ }
+                        ) 
+                    }
+                    composable(Screen.MockTestConfig.route) { MockTestConfigScreen(onBack = { navController.navigateUp() }) }
+                    composable(Screen.FormulaRevision.route) { 
+                        FormulaRevisionScreen(
+                            viewModel = viewModel(),
+                            onBack = { navController.navigateUp() }
+                        ) 
+                    }
+                    composable(Screen.ConceptRevision.route) { ConceptRevisionScreen(onBack = { navController.navigateUp() }) }
+                    composable(Screen.ProgressDashboard.route) { 
+                        ProgressDashboardScreen(
+                            viewModel = viewModel(),
+                            onBack = { navController.navigateUp() }
+                        ) 
+                    }
+                    composable(Screen.SavedTests.route) { SavedTestsScreen(onBack = { navController.navigateUp() }) }
+                    composable(Screen.BookmarkedQuestions.route) { BookmarkedQuestionsScreen(onBack = { navController.navigateUp() }) }
+                    composable(Screen.MissionPath.route, arguments = listOf(navArgument("subjectId") { type = NavType.StringType })) { backStackEntry ->
+                        val subjectId = backStackEntry.arguments?.getString("subjectId") ?: "physics"
+                        MissionPathScreen(
+                            subjectId = subjectId,
+                            viewModel = subjectViewModel,
+                            onBack = { navController.navigateUp() },
+                            onChapterClick = { chapterId ->
+                                navController.navigate(Screen.PracticeSetup.createRoute(subjectId, chapterId))
+                            }
+                        )
+                    }
+                    composable(Screen.Settings.route) { SettingsScreen(viewModel = settingsViewModel, onBack = { navController.navigateUp() }) }
                 }
             }
         }

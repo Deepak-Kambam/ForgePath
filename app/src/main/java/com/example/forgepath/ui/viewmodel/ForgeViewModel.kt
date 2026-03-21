@@ -21,7 +21,7 @@ class ForgeViewModel(private val repository: ForgeRepository = ForgeRepository()
     private val _uiState = MutableStateFlow<ForgeUiState>(ForgeUiState.Idle)
     val uiState: StateFlow<ForgeUiState> = _uiState.asStateFlow()
     
-    // Quiz Session State
+    // Test Session State
     private val _score = MutableStateFlow(0)
     val score: StateFlow<Int> = _score.asStateFlow()
     
@@ -31,11 +31,12 @@ class ForgeViewModel(private val repository: ForgeRepository = ForgeRepository()
     private val _answerHistory = MutableStateFlow<List<Boolean>>(emptyList())
     val answerHistory: StateFlow<List<Boolean>> = _answerHistory.asStateFlow()
 
-    fun generateMission(content: String?, imageBase64: String?, topic: String, difficulty: Int, count: Int) {
+    fun generateMission(content: String, imageBase64: String?, subject: String, difficulty: Int, count: Int) {
         viewModelScope.launch {
             _uiState.value = ForgeUiState.Generating
             try {
-                val mission = repository.generateMission(content, imageBase64, topic, difficulty, count)
+                // In JEEPath, 'content' represents the chapter name
+                val mission = repository.generateMission(subject, content, difficulty, count)
                 _uiState.value = ForgeUiState.Success(mission)
                 // Reset session
                 _score.value = 0
@@ -58,7 +59,9 @@ class ForgeViewModel(private val repository: ForgeRepository = ForgeRepository()
     
     fun skipQuestion() {
         _answerHistory.value = _answerHistory.value + false
-        _currentQuestionIndex.value += 1
+        if (!isAtEnd()) {
+            _currentQuestionIndex.value += 1
+        }
     }
     
     fun previousQuestion() {
@@ -69,6 +72,13 @@ class ForgeViewModel(private val repository: ForgeRepository = ForgeRepository()
                 _answerHistory.value = _answerHistory.value.dropLast(1)
             }
         }
+    }
+
+    private fun isAtEnd(): Boolean {
+        val st = _uiState.value
+        return if (st is ForgeUiState.Success) {
+            _currentQuestionIndex.value == st.mission.questions.size - 1
+        } else false
     }
 
     fun getHistoryString(): String {

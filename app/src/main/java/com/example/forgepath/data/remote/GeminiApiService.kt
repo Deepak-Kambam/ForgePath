@@ -32,7 +32,8 @@ data class GenerationConfig(
     val temperature: Double = 0.1,
     val topP: Double = 0.95,
     val topK: Int = 40,
-    val maxOutputTokens: Int = 4096
+    val maxOutputTokens: Int = 4096,
+    val responseMimeType: String? = null
 )
 
 // ── Response Models ────────────────────────────────────────────────────────
@@ -57,7 +58,7 @@ data class GeminiError(
 
 interface GeminiApiService {
 
-    @POST("v1beta/models/gemini-2.0-flash:generateContent")
+    @POST("v1beta/models/gemini-1.5-flash-latest:generateContent")
     suspend fun generateContent(
         @Query("key") apiKey: String,
         @Body body: GeminiRequest

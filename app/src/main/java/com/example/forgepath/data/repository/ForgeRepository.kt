@@ -1,65 +1,68 @@
 package com.example.forgepath.data.repository
 
 import android.util.Log
-import com.example.forgepath.data.model.ForgeMission
-import com.example.forgepath.data.model.Question
-import com.example.forgepath.data.model.QuestionType
-import com.example.forgepath.data.remote.GeminiApiService
-import com.example.forgepath.data.remote.GeminiContent
-import com.example.forgepath.data.remote.GeminiPart
-import com.example.forgepath.data.remote.GeminiRequest
-import com.example.forgepath.data.remote.GenerationConfig
-import com.example.forgepath.data.remote.InlineData
-import org.json.JSONArray
-import org.json.JSONObject
+import com.example.forgepath.data.model.*
+import com.example.forgepath.data.remote.*
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.UUID
 
-// ── Prompt Builder ─────────────────────────────────────────────────────────
+// ── Prompt Builder (Academic Exam Engine) ───────────────────────────────────
 
-object ForgePrompts {
-    fun getQuestionPrompt(scannedText: String): String = """
-        ACT AS AN ACADEMIC ASSESSMENT ENGINE.
+object JEEPrompts {
+    fun getQuestionPrompt(subject: String, chapter: String, difficulty: Int, count: Int): String {
+        val difficultyStr = when(difficulty) {
+            0 -> "Easy"
+            1 -> "Medium"
+            else -> "Hard"
+        }
+        
+        return """
+        ACT AS A SENIOR JEE PAPER SETTER with expertise in JEE Main and JEE Advanced question patterns.
 
-        CRITICAL: USE ONLY THE CONTENT PROVIDED BELOW. NO EXTERNAL KNOWLEDGE.
+        SUBJECT: $subject
+        CHAPTER: $chapter
+        LEVEL: $difficultyStr
+        COUNT: $count questions
 
-        SCANNED CONTENT:
-        $scannedText
+        TASK: Generate exactly $count questions in a mix of types:
+        - MCQ (Multiple Choice Questions with 4 options)
+        - NUMERICAL (Precise numerical value answers)
 
-        TASK: Generate exactly 13 questions distributed as:
-        - 6 MCQs: 2 Easy, 2 Medium, 2 Hard. (1 correct answer, 3 distractors).
-        - 4 Short Answer Questions: Conceptual testing, 2-4 lines answer.
-        - 3 Long Answer Questions: Structured, 10-15 lines answer.
+        CRITICAL: 
+        1. All questions must match JEE Main/Advanced exam patterns for $subject: $chapter.
+        2. Format MUST BE a strict JSON Array ONLY.
+        3. No markdown, no code blocks, no preamble.
 
-        OUTPUT FORMAT: Strict JSON Array ONLY.
-        Do NOT include markdown, code blocks, or any text outside the JSON array.
-
-        SCHEMA (follow exactly):
+        SCHEMA:
         [
           {
+            "id": "UUID",
             "type": "MCQ",
-            "difficulty": "Easy",
-            "question": "...",
+            "difficulty": "$difficultyStr",
+            "text": "...",
             "options": ["A", "B", "C", "D"],
-            "correct_index": 0,
+            "correctIndex": 0,
             "explanation": "..."
           },
           {
-            "type": "SHORT",
-            "difficulty": "Medium",
-            "question": "...",
-            "ideal_answer": "..."
+            "id": "UUID",
+            "type": "NUMERICAL",
+            "difficulty": "$difficultyStr",
+            "text": "...",
+            "numericalAnswer": 42.5,
+            "explanation": "..."
           },
           {
-            "type": "LONG",
-            "difficulty": "Hard",
-            "question": "...",
-            "ideal_answer": "...",
-            "structure": ["Point 1", "Point 2", "Point 3"]
+            "id": "UUID",
+            "type": "SHORT",
+            "difficulty": "Medium",
+            "text": "...",
+            "idealAnswer": "..."
           }
         ]
-    """.trimIndent()
+        """.trimIndent()
+    }
 }
 
 // ── Repository ─────────────────────────────────────────────────────────────
@@ -78,29 +81,21 @@ class ForgeRepository {
     }
 
     suspend fun generateMission(
-        content: String?,
-        imageBase64: String?,
-        topic: String,
+        subject: String,
+        chapter: String,
         difficulty: Int,
         count: Int
     ): ForgeMission {
         return try {
-            val prompt = ForgePrompts.getQuestionPrompt(content ?: "Analyze the provided image.")
-            Log.d("ForgeRepo", "=== Starting Gemini API call ===")
+            val prompt = JEEPrompts.getQuestionPrompt(subject, chapter, difficulty, count)
+            Log.d("JEEPathRepo", "=== Generating $subject Questions ===")
             
-            val parts = mutableListOf<GeminiPart>()
-            parts.add(GeminiPart(text = prompt))
-            
-            imageBase64?.let {
-                parts.add(GeminiPart(inlineData = InlineData(mimeType = "image/jpeg", data = it)))
-            }
-
             val request = GeminiRequest(
                 contents = listOf(
-                    GeminiContent(parts = parts)
+                    GeminiContent(parts = listOf(GeminiPart(text = prompt)))
                 ),
                 generationConfig = GenerationConfig(
-                    temperature = 0.1,
+                    temperature = 0.2, // Slightly higher for variety in questions
                     topP = 0.95,
                     topK = 40,
                     maxOutputTokens = 4096
@@ -108,31 +103,20 @@ class ForgeRepository {
             )
 
             val response = api.generateContent(apiKey = API_KEY, body = request)
-            Log.d("ForgeRepo", "HTTP response code: ${response.code()}")
 
             if (!response.isSuccessful) {
                 val errBody = response.errorBody()?.string() ?: "No error body"
-                Log.e("ForgeRepo", "API failed: $errBody")
                 return errorMission("HTTP ${response.code()}: $errBody")
             }
 
             val geminiResponse = response.body()
-            Log.d("ForgeRepo", "Response body received: ${geminiResponse != null}")
-
-            geminiResponse?.error?.let { err ->
-                Log.e("ForgeRepo", "Gemini error in body: ${err.code} ${err.message}")
-                return errorMission("Gemini Error ${err.code}: ${err.message}")
-            }
-
             val generatedText = geminiResponse
                 ?.candidates?.firstOrNull()
                 ?.content?.parts?.firstOrNull()
                 ?.text
 
-            Log.d("ForgeRepo", "Generated text length: ${generatedText?.length}")
-
             if (generatedText.isNullOrBlank()) {
-                return errorMission("Gemini returned empty content. Candidates: ${geminiResponse?.candidates?.size}")
+                return errorMission("Empty response from AI engine")
             }
 
             val cleanJson = generatedText
@@ -140,37 +124,28 @@ class ForgeRepository {
                 .replace(Regex("```\\s*"), "")
                 .trim()
 
-            Log.d("ForgeRepo", "Clean JSON preview: ${cleanJson.take(100)}")
-
-            val questions = parseGeminiResponse(cleanJson)
-            Log.d("ForgeRepo", "Parsed ${questions.size} questions successfully")
+            val questions = parseGeminiResponse(cleanJson, subject, chapter)
 
             ForgeMission(
                 id = UUID.randomUUID().toString(),
-                topic = topic,
+                topic = chapter,
                 difficulty = difficulty,
                 questions = questions
             )
         } catch (e: Exception) {
-            Log.e("ForgeRepo", "Exception: ${e::class.simpleName}: ${e.message}", e)
+            Log.e("JEEPathRepo", "Exception: ${e.message}", e)
             errorMission("${e::class.simpleName}: ${e.message}")
         }
     }
 
-    // ── JSON Parser ────────────────────────────────────────────────────────
-
-    private fun parseGeminiResponse(jsonString: String): List<Question> {
-        val jsonArray = JSONArray(jsonString)
+    private fun parseGeminiResponse(jsonString: String, subject: String, chapter: String): List<Question> {
+        val jsonArray = org.json.JSONArray(jsonString)
         val questions = mutableListOf<Question>()
 
         for (i in 0 until jsonArray.length()) {
             val obj = jsonArray.getJSONObject(i)
             val typeStr = obj.optString("type", "MCQ").uppercase()
-            val type = try {
-                QuestionType.valueOf(typeStr)
-            } catch (e: Exception) {
-                QuestionType.MCQ
-            }
+            val type = try { QuestionType.valueOf(typeStr) } catch (e: Exception) { QuestionType.MCQ }
 
             val options = mutableListOf<String>()
             obj.optJSONArray("options")?.let { arr ->
@@ -182,26 +157,31 @@ class ForgeRepository {
                 for (j in 0 until arr.length()) structure.add(arr.getString(j))
             }
 
-            questions.add(
-                Question(
-                    id = UUID.randomUUID().toString(),
-                    type = type,
-                    difficulty = obj.optString("difficulty", "Medium"),
-                    text = obj.optString("question", "Unknown Question"),
-                    options = options.ifEmpty { null },
-                    correctIndex = if (obj.has("correct_index")) obj.getInt("correct_index") else null,
-                    idealAnswer = obj.optString("ideal_answer", "").ifEmpty {
-                        obj.optString("explanation", "").ifEmpty { null }
-                    },
-                    structure = structure.ifEmpty { null },
-                    explanation = obj.optString("explanation", "").ifEmpty { null }
+                val diffStr = obj.optString("difficulty", "Medium")
+                val difficultyLevel = when (diffStr.lowercase()) {
+                    "easy" -> DifficultyLevel.EASY
+                    "hard" -> DifficultyLevel.HARD
+                    else -> DifficultyLevel.MEDIUM
+                }
+                questions.add(
+                    Question(
+                        id = UUID.randomUUID().toString(),
+                        type = type,
+                        difficulty = difficultyLevel,
+                        text = obj.optString("text", "Unknown Question"),
+                        subjectId = subject.lowercase(),
+                        chapterId = chapter,
+                        options = options,
+                        correctOptionIndex = if (obj.has("correctIndex")) obj.getInt("correctIndex") else null,
+                        correctAnswer = obj.optString("idealAnswer", "").ifEmpty {
+                            if (obj.has("numericalAnswer")) obj.getDouble("numericalAnswer").toString() else null
+                        },
+                        explanation = obj.optString("explanation", "")
+                    )
                 )
-            )
         }
         return questions
     }
-
-    // ── Error Fallback ─────────────────────────────────────────────────────
 
     private fun errorMission(msg: String): ForgeMission {
         return ForgeMission(
@@ -212,11 +192,13 @@ class ForgeRepository {
                 Question(
                     id = "e1",
                     type = QuestionType.MCQ,
-                    difficulty = "N/A",
-                    text = "⚠ Gemini API Error:\n\n$msg",
-                    options = listOf("Retry", "Check API key", "Check internet", "Go back"),
-                    correctIndex = 0,
-                    explanation = msg
+                    difficulty = DifficultyLevel.EASY,
+                    text = "⚠️ JEEPath API Error:\n\n$msg",
+                    options = listOf("Go back", "Try again"),
+                    correctOptionIndex = 0,
+                    explanation = msg,
+                    subjectId = "physics",
+                    chapterId = "error_chapter"
                 )
             )
         )

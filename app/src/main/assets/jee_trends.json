@@ -1,0 +1,42 @@
+{
+  "last_updated": "2024-03-21",
+  "subjects": {
+    "physics": {
+      "overall_weightage": 22.5,
+      "high_weightage_topics": [
+        { "name": "Current Electricity", "weightage_percent": 10.0, "questions_count": 3, "priority": "CRITICAL", "description": "Highly scoring, direct and formula-based." },
+        { "name": "Modern Physics", "weightage_percent": 6.6, "questions_count": 2, "priority": "CRITICAL", "description": "Atoms, Nuclei, Photoelectric Effect - consistent weightage." },
+        { "name": "Electrostatics", "weightage_percent": 6.6, "questions_count": 2, "priority": "HIGH", "description": "Large topic but very scoring." },
+        { "name": "Wave Optics", "weightage_percent": 6.6, "questions_count": 2, "priority": "HIGH", "description": "Interference, Diffraction, Polarization - easy marks if understood." },
+        { "name": "Magnetic Effects", "weightage_percent": 6.6, "questions_count": 2, "priority": "HIGH" },
+        { "name": "Thermodynamics", "weightage_percent": 6.6, "questions_count": 2, "priority": "HIGH" },
+        { "name": "Gravitation", "weightage_percent": 3.3, "questions_count": 1, "priority": "MEDIUM" },
+        { "name": "Kinematics", "weightage_percent": 3.3, "questions_count": 1, "priority": "MEDIUM" }
+      ]
+    },
+    "chemistry": {
+      "overall_weightage": 22.5,
+      "high_weightage_topics": [
+        { "name": "General Organic Chemistry", "weightage_percent": 14.3, "questions_count": 4, "priority": "CRITICAL", "description": "Core foundation for entire Organic Chemistry." },
+        { "name": "Coordination Compounds", "weightage_percent": 9.9, "questions_count": 3, "priority": "CRITICAL", "description": "Ligands and nomenclature are goldmines for marks." },
+        { "name": "Chemical Bonding", "weightage_percent": 6.6, "questions_count": 2, "priority": "HIGH" },
+        { "name": "p-Block Elements", "weightage_percent": 6.6, "questions_count": 2, "priority": "HIGH", "description": "Factual and direct from NCERT." },
+        { "name": "Equilibrium", "weightage_percent": 6.6, "questions_count": 2, "priority": "HIGH", "description": "Le Chatelier's and Ionic equilibrium are key." },
+        { "name": "Atomic Structure", "weightage_percent": 6.6, "questions_count": 2, "priority": "HIGH" },
+        { "name": "Electrochemistry", "weightage_percent": 3.3, "questions_count": 1, "priority": "MEDIUM" }
+      ]
+    },
+    "mathematics": {
+      "overall_weightage": 35.0,
+      "high_weightage_topics": [
+        { "name": "Calculus", "weightage_percent": 25.0, "questions_count": 6, "priority": "CRITICAL", "description": "Integration and Differentiation are core. Expect 5-6 questions." },
+        { "name": "Vectors & 3D Geometry", "weightage_percent": 15.0, "questions_count": 4, "priority": "CRITICAL", "description": "Easiest to score if mastered. 2-3 questions from 3D." },
+        { "name": "Matrices & Determinants", "weightage_percent": 8.0, "questions_count": 2, "priority": "HIGH", "description": "Scoring and straightforward." },
+        { "name": "Coordinate Geometry", "weightage_percent": 15.0, "questions_count": 4, "priority": "HIGH", "description": "Straight Lines and Circles are very common." },
+        { "name": "Sequence & Series", "weightage_percent": 6.6, "questions_count": 2, "priority": "MEDIUM" },
+        { "name": "Binomial Theorem", "weightage_percent": 5.0, "questions_count": 1, "priority": "MEDIUM" },
+        { "name": "Probability", "weightage_percent": 6.6, "questions_count": 2, "priority": "MEDIUM" }
+      ]
+    }
+  }
+}

@@ -2,6 +2,7 @@ package com.example.forgepath.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.*
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,35 +13,30 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBackIosNew
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.composed
-import androidx.compose.foundation.Canvas
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.drawscope.*
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.*
 import com.example.forgepath.ui.theme.*
 
-// Modern Dynamic Background with mesh-like blobs
+// ─── Dark Premium Background with Animated Mesh ─────────────────────────────
 @Composable
-fun TactileBackground(
+fun JEEPathBackground(
     modifier: Modifier = Modifier,
     parallaxOffset: Float = 0f,
     content: @Composable BoxScope.() -> Unit
@@ -48,195 +44,143 @@ fun TactileBackground(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(PaperBackground)
+            .background(MaterialTheme.colorScheme.background)
     ) {
-        // Subtle Mesh Blobs for modern feel
-        MeshBackground(parallaxOffset = parallaxOffset)
+        DarkMeshBackground(parallaxOffset = parallaxOffset)
         content()
     }
 }
 
 @Composable
-fun MeshBackground(parallaxOffset: Float = 0f) {
+fun TactileBackground(
+    modifier: Modifier = Modifier,
+    parallaxOffset: Float = 0f,
+    content: @Composable BoxScope.() -> Unit
+) = JEEPathBackground(modifier, parallaxOffset, content)
+
+@Composable
+fun DarkMeshBackground(parallaxOffset: Float = 0f) {
     val infiniteTransition = rememberInfiniteTransition(label = "mesh")
     val xOffset by infiniteTransition.animateFloat(
         initialValue = 0f,
-        targetValue = 100f,
-        animationSpec = infiniteRepeatable(tween(20000, easing = LinearEasing), RepeatMode.Reverse),
+        targetValue = 80f,
+        animationSpec = infiniteRepeatable(tween(25000, easing = LinearEasing), RepeatMode.Reverse),
         label = "x"
     )
     val yOffset by infiniteTransition.animateFloat(
         initialValue = 0f,
-        targetValue = 100f,
-        animationSpec = infiniteRepeatable(tween(18000, easing = LinearEasing), RepeatMode.Reverse),
+        targetValue = 80f,
+        animationSpec = infiniteRepeatable(tween(22000, easing = LinearEasing), RepeatMode.Reverse),
         label = "y"
     )
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // Multi-layered vibrant blobs for non-boring background
         Box(
             modifier = Modifier
                 .size(600.dp)
                 .offset(
-                    x = (-200 + xOffset + (parallaxOffset * 0.15f)).dp, 
-                    y = (-150 + yOffset + (parallaxOffset * 0.1f)).dp
+                    x = (-250 + xOffset + (parallaxOffset * 0.1f)).dp,
+                    y = (-150 + yOffset + (parallaxOffset * 0.08f)).dp
                 )
-                .background(PrimaryVibrantTint, CircleShape)
+                .background(PrimaryBlue.copy(alpha = 0.04f), CircleShape)
         )
         Box(
             modifier = Modifier
                 .size(500.dp)
                 .align(Alignment.CenterEnd)
                 .offset(
-                    x = (100 - xOffset - (parallaxOffset * 0.2f)).dp, 
-                    y = (-200 + yOffset - (parallaxOffset * 0.15f)).dp
+                    x = (120 - xOffset - (parallaxOffset * 0.12f)).dp,
+                    y = (-150 + yOffset - (parallaxOffset * 0.1f)).dp
                 )
-                .background(SecondaryVibrantTint, CircleShape)
+                .background(SecondaryCyan.copy(alpha = 0.03f), CircleShape)
         )
         Box(
             modifier = Modifier
                 .size(450.dp)
                 .align(Alignment.BottomStart)
                 .offset(
-                    x = (-100 + xOffset + (parallaxOffset * 0.25f)).dp, 
-                    y = (150 - yOffset + (parallaxOffset * 0.2f)).dp
+                    x = (-100 + xOffset + (parallaxOffset * 0.15f)).dp,
+                    y = (150 - yOffset + (parallaxOffset * 0.12f)).dp
                 )
-                .background(TertiaryGoldTint, CircleShape)
+                .background(AccentIndigo.copy(alpha = 0.03f), CircleShape)
         )
     }
 }
 
-// Claymorphism Modifier (Soft shadows, physical feel)
-fun Modifier.claymorphism(
-    shape: Shape = RoundedCornerShape(24.dp),
-    elevation: Dp = 8.dp,
-    backgroundColor: Color = SurfaceWhite
-): Modifier = this
-    .shadow(elevation, shape, spotColor = ShadowColor, ambientColor = ShadowColor)
-    .clip(shape)
-    .background(backgroundColor)
-    .border(1.dp, Color.White.copy(alpha = 0.5f), shape)
+// ─── Modern Glass Panel Modifier ─────────────────────────────────────────────
+fun Modifier.glassPanel(
+    shape: Shape = RoundedCornerShape(32.dp),
+    elevation: Dp = 12.dp,
+    backgroundColor: Color? = null,
+    innerGlow: Boolean = false
+): Modifier = composed {
+    val finalBgColor = backgroundColor ?: MaterialTheme.colorScheme.surface
+    val isDark = LocalDarkModeEnabled.current
+    val strokeColor = if (innerGlow) PrimaryBlue.copy(alpha = 0.4f) else if (isDark) Color.White.copy(alpha = 0.12f) else Color.Black.copy(alpha = 0.08f)
+    
+    this
+        .shadow(elevation, shape, spotColor = if(isDark) Color.Black else Color.Gray.copy(alpha = 0.2f))
+        .clip(shape)
+        .background(finalBgColor)
+        .border(1.dp, strokeColor, shape)
+}
 
+// ─── Card Panel (Dark) ──────────────────────────────────────────────────────
 @Composable
 fun ClayPanel(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(24.dp),
-    backgroundColor: Color = SurfaceWhite,
-    elevation: Dp = 8.dp,
+    shape: Shape = RoundedCornerShape(32.dp),
+    backgroundColor: Color? = null,
+    elevation: Dp = 12.dp,
+    innerGlow: Boolean = false,
     content: @Composable BoxScope.() -> Unit
 ) {
     Box(
-        modifier = modifier.claymorphism(shape = shape, backgroundColor = backgroundColor, elevation = elevation),
+        modifier = modifier.glassPanel(shape = shape, backgroundColor = backgroundColor, elevation = elevation, innerGlow = innerGlow),
         contentAlignment = Alignment.Center
     ) {
         content()
     }
 }
 
-@Composable
-fun BentoItem(
-    text: String,
-    icon: ImageVector,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    backgroundColor: Color = SurfaceWhite,
-    accentColor: Color = PrimaryOrange,
-    tint: Color? = null
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.96f else 1f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessLow),
-        label = "press_scale"
-    )
-    
-    val elevation by animateDpAsState(
-        targetValue = if (isPressed) 2.dp else 12.dp,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
-        label = "press_elevation"
-    )
-
-    val currentBgColor by animateColorAsState(
-        targetValue = if (isPressed) PaperBackground else backgroundColor,
-        animationSpec = tween(200),
-        label = "bg_color"
-    )
-
-    Box(
-        modifier = modifier
-            .scale(scale)
-            .shadow(elevation, RoundedCornerShape(28.dp), spotColor = ShadowColor)
-            .clip(RoundedCornerShape(28.dp))
-            .background(currentBgColor)
-            .border(1.dp, Color.White.copy(alpha = 0.6f), RoundedCornerShape(28.dp))
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onClick
-            )
-            .padding(12.dp)
-    ) {
-        Column(
-            horizontalAlignment = Alignment.Start,
-            verticalArrangement = Arrangement.SpaceBetween,
-            modifier = Modifier.fillMaxSize()
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(52.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(tint ?: accentColor.copy(alpha = 0.1f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(imageVector = icon, contentDescription = null, tint = accentColor, modifier = Modifier.size(28.dp))
-            }
-            Text(
-                text = text,
-                color = TextDark,
-                style = Typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
-        }
-    }
-}
-
+// ─── Primary Modern Button ──────────────────────────────────────────────────
 @Composable
 fun PrimaryClayButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    color: Color = PrimaryOrange,
+    color: Color = PrimaryBlue,
     textColor: Color = Color.White,
     fontSize: Int = 16,
-    enabled: Boolean = true
+    isEnabled: Boolean = true,
+    enabled: Boolean = isEnabled,
+    icon: ImageVector? = null
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
-    val buttonColor = if (enabled) color else color.copy(alpha = 0.4f)
+    val buttonColor = if (enabled) color else color.copy(alpha = 0.3f)
     val contentColor = if (enabled) textColor else textColor.copy(alpha = 0.4f)
 
     val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.94f else 1f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+        targetValue = if (isPressed) 0.96f else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
         label = "button_press"
     )
 
-    val elevation by animateDpAsState(
-        targetValue = if (isPressed) 4.dp else 16.dp,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+    val elev by animateDpAsState(
+        targetValue = if (isPressed) 2.dp else 8.dp,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
         label = "button_elevation"
     )
 
     Box(
         modifier = modifier
             .scale(scale)
-            .shadow(elevation, RoundedCornerShape(24.dp), spotColor = buttonColor.copy(alpha = 0.4f))
-            .clip(RoundedCornerShape(24.dp))
+            .shadow(elev, CircleShape, spotColor = buttonColor.copy(alpha = 0.4f))
+            .clip(CircleShape)
             .background(
                 Brush.linearGradient(
-                    colors = listOf(buttonColor, buttonColor.copy(alpha = 0.9f))
+                    colors = listOf(buttonColor, buttonColor.copy(alpha = 0.8f))
                 )
             )
             .clickable(
@@ -245,43 +189,187 @@ fun PrimaryClayButton(
                 enabled = enabled,
                 onClick = onClick
             )
-            .padding(horizontal = 12.dp, vertical = 14.dp),
+            .padding(horizontal = 24.dp, vertical = 16.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(
-            text = text,
-            color = contentColor,
-            style = Typography.titleMedium.copy(fontSize = fontSize.sp),
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (icon != null) {
+                Icon(icon, contentDescription = null, tint = contentColor, modifier = Modifier.size(20.dp))
+                Spacer(modifier = Modifier.width(10.dp))
+            }
+            Text(
+                text = text,
+                color = contentColor,
+                style = MaterialTheme.typography.titleMedium.copy(fontSize = fontSize.sp, letterSpacing = 0.5.sp),
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+            )
+        }
     }
 }
+
+// ─── Modern Elite Top Bars (Material 3) ──────────────────────────────────────
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun JEEPathLargeTopAppBar(
+    title: String,
+    subtitle: String? = null,
+    onBackClick: (() -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {},
+    scrollBehavior: TopAppBarScrollBehavior? = null
+) {
+    val surfaceColor = MaterialTheme.colorScheme.surface
+    LargeTopAppBar(
+        title = {
+            Column {
+                Text(
+                    text = title,
+                    style = if ((scrollBehavior?.state?.collapsedFraction ?: 0f) > 0.5f)
+                        MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black)
+                    else MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Black),
+                    color = MaterialTheme.colorScheme.onBackground,
+                    letterSpacing = if ((scrollBehavior?.state?.collapsedFraction ?: 0f) > 0.5f) (-0.5).sp else (-1.5).sp
+                )
+                if (subtitle != null && (scrollBehavior?.state?.collapsedFraction ?: 0f) < 0.5f) {
+                    Text(
+                        text = subtitle.uppercase(),
+                        style = MaterialTheme.typography.labelSmall.copy(color = PrimaryBlue, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                    )
+                }
+            }
+        },
+        navigationIcon = {
+            if (onBackClick != null) {
+                Box(modifier = Modifier.padding(start = 8.dp)) {
+                    BackwardButton(onClick = onBackClick)
+                }
+            }
+        },
+        actions = actions,
+        scrollBehavior = scrollBehavior,
+        colors = TopAppBarDefaults.largeTopAppBarColors(
+            containerColor = Color.Transparent,
+            scrolledContainerColor = surfaceColor.copy(alpha = 0.95f),
+            titleContentColor = MaterialTheme.colorScheme.onBackground,
+            navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
+            actionIconContentColor = MaterialTheme.colorScheme.onBackground
+        ),
+        modifier = Modifier.drawBehind {
+            val collapsedFraction = scrollBehavior?.state?.collapsedFraction ?: 0f
+            if (collapsedFraction > 0.01f) {
+                drawRect(surfaceColor.copy(alpha = collapsedFraction * 0.95f))
+            }
+        }
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun JEEPathTopBar(
+    title: String,
+    onBackClick: (() -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {}
+) {
+    CenterAlignedTopAppBar(
+        title = {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+                fontWeight = FontWeight.Black,
+                letterSpacing = (-0.5).sp
+            )
+        },
+        navigationIcon = {
+            if (onBackClick != null) {
+                Box(modifier = Modifier.padding(start = 8.dp)) {
+                    BackwardButton(onClick = onBackClick)
+                }
+            }
+        },
+        actions = actions,
+        colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+            containerColor = Color.Transparent
+        ),
+        modifier = Modifier.statusBarsPadding()
+    )
+}
+
+// Corrected Alias
 @Composable
 fun ForgeTopBar(
     title: String,
-    onBackClick: (() -> Unit)? = null,
-    modifier: Modifier = Modifier.statusBarsPadding()
+    onBackClick: (() -> Unit)? = null
+) = JEEPathTopBar(title, onBackClick)
+
+@Composable
+fun SubjectChip(
+    text: String,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    accentColor: Color = PrimaryBlue
 ) {
+    val bgColor by animateColorAsState(
+        targetValue = if (isSelected) accentColor.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surface,
+        animationSpec = tween(250),
+        label = "chip_bg"
+    )
+    val borderColor by animateColorAsState(
+        targetValue = if (isSelected) accentColor else Color.Transparent,
+        animationSpec = tween(250),
+        label = "chip_border"
+    )
+
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(bgColor)
+            .border(1.dp, borderColor, RoundedCornerShape(12.dp))
+            .hapticClickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 10.dp)
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            color = if (isSelected) accentColor else MaterialTheme.colorScheme.onSurface,
+            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+        )
+    }
+}
+
+@Composable
+fun JEEPathProgressBar(
+    progress: Float,
+    modifier: Modifier = Modifier,
+    color: Color = PrimaryBlue,
+    trackColor: Color? = null,
+    height: Dp = 8.dp
+) {
+    val finalTrackColor = trackColor ?: MaterialTheme.colorScheme.surface
+    val animatedProgress by animateFloatAsState(
+        targetValue = progress.coerceIn(0f, 1f),
+        animationSpec = tween(600, easing = FastOutSlowInEasing),
+        label = "progress"
+    )
+
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        contentAlignment = Alignment.Center
+            .height(height)
+            .clip(RoundedCornerShape(height / 2))
+            .background(finalTrackColor)
     ) {
-        if (onBackClick != null) {
-            Box(modifier = Modifier.align(Alignment.CenterStart)) {
-                BackwardButton(onClick = onBackClick)
-            }
-        }
-        
-        Text(
-            text = title,
-            style = Typography.titleMedium,
-            color = DeepBlack,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = (-0.5).sp
+        Box(
+            modifier = Modifier
+                .fillMaxHeight()
+                .fillMaxWidth(animatedProgress)
+                .clip(RoundedCornerShape(height / 2))
+                .background(
+                    Brush.horizontalGradient(
+                        colors = listOf(color, color.copy(alpha = 0.7f))
+                    )
+                )
         )
     }
 }
@@ -290,7 +378,7 @@ fun ForgeTopBar(
 fun BackwardButton(onClick: () -> Unit) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
-    
+
     val scale by animateFloatAsState(
         targetValue = if (isPressed) 0.9f else 1f,
         animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
@@ -299,9 +387,9 @@ fun BackwardButton(onClick: () -> Unit) {
 
     Box(
         modifier = Modifier
-            .size(40.dp)
+            .size(44.dp)
             .scale(scale)
-            .claymorphism(CircleShape, elevation = 2.dp, backgroundColor = SurfaceWhite)
+            .glassPanel(CircleShape, elevation = 4.dp)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -312,12 +400,55 @@ fun BackwardButton(onClick: () -> Unit) {
         Icon(
             imageVector = Icons.Default.ArrowBackIosNew,
             contentDescription = "Back",
-            tint = DeepBlack,
-            modifier = Modifier.size(18.dp).offset(x = (-1).dp) // Center optically
+            tint = if (LocalDarkModeEnabled.current) Color.White else PrimaryBlue,
+            modifier = Modifier.size(20.dp).offset(x = (-1).dp)
         )
     }
 }
-// Senior-grade Shimmer Modifier for Skeleton Loading
+
+// ─── Dynamic Island (Dark) ──────────────────────────────────────────────────
+@Composable
+fun DynamicIsland(
+    status: String = "",
+    text: String = status,
+    icon: ImageVector,
+    color: Color = PrimaryBlue,
+    modifier: Modifier = Modifier.statusBarsPadding()
+) {
+    Box(
+        modifier = modifier
+            .padding(top = 12.dp)
+            .height(40.dp)
+            .widthIn(min = 160.dp)
+            .shadow(16.dp, CircleShape, spotColor = color.copy(alpha = 0.2f))
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, color.copy(alpha = 0.15f), CircleShape)
+            .padding(horizontal = 16.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = color,
+                modifier = Modifier.size(16.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = text,
+                color = MaterialTheme.colorScheme.onBackground,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
+}
+
+// Keep other components like Shimmer, Confetti, etc. if they were there (Wait, I'll include them to avoid data loss)
+// (Since I'm overwriting the whole file, I'll copy the missing parts from previous view_file output)
+
+// ─── Shimmer Loading ────────────────────────────────────────────────────────
 fun Modifier.shimmer(): Modifier = composed {
     val infiniteTransition = rememberInfiniteTransition(label = "shimmer")
     val translateAnim by infiniteTransition.animateFloat(
@@ -331,9 +462,9 @@ fun Modifier.shimmer(): Modifier = composed {
     )
 
     val shimmerColors = listOf(
-        Color.White.copy(alpha = 0.3f),
-        Color.White.copy(alpha = 0.5f),
-        Color.White.copy(alpha = 0.3f),
+        Color.White.copy(alpha = 0.05f),
+        Color.White.copy(alpha = 0.12f),
+        Color.White.copy(alpha = 0.05f),
     )
 
     drawBehind {
@@ -346,89 +477,77 @@ fun Modifier.shimmer(): Modifier = composed {
     }
 }
 
-// AI Pulse Modifier for intelligent elements
-fun Modifier.aiPulse(
-    color: Color = PrimaryOrange,
-    shape: Shape = RoundedCornerShape(24.dp)
-): Modifier = composed {
-    val infiniteTransition = rememberInfiniteTransition(label = "pulse")
-    val alpha by infiniteTransition.animateFloat(
-        initialValue = 0.2f,
-        targetValue = 0.6f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1500, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "alpha"
+@Composable
+fun GoalChip(
+    text: String,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    accentColor: Color = PrimaryBlue
+) {
+    val bgColor by animateColorAsState(
+        targetValue = if (isSelected) accentColor else MaterialTheme.colorScheme.surface,
+        animationSpec = tween(400),
+        label = "chip_bg"
     )
-    val strokeWidth by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = 4f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1500, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "stroke"
+    val contentColor by animateColorAsState(
+        targetValue = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+        animationSpec = tween(400),
+        label = "chip_content"
+    )
+    val scale by animateFloatAsState(
+        targetValue = if (isSelected) 1.05f else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+        label = "chip_scale"
     )
 
-    this.border(strokeWidth.dp, color.copy(alpha = alpha), shape)
+    Box(
+        modifier = modifier
+            .scale(scale)
+            .height(56.dp)
+            .glassPanel(
+                shape = RoundedCornerShape(20.dp),
+                elevation = if (isSelected) 8.dp else 2.dp,
+                backgroundColor = if (isSelected) accentColor else MaterialTheme.colorScheme.surface,
+                innerGlow = isSelected
+            )
+            .hapticClickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            color = contentColor,
+            fontWeight = FontWeight.Black,
+            letterSpacing = 0.5.sp
+        )
+    }
 }
 
-// Global Haptic Interaction Helper
 fun Modifier.hapticClickable(
     interactionSource: MutableInteractionSource? = null,
     enabled: Boolean = true,
     onClick: () -> Unit
 ): Modifier = composed {
     val haptic = LocalHapticFeedback.current
+    val hapticEnabled = LocalHapticEnabled.current
+    
     this.clickable(
         interactionSource = interactionSource ?: remember { MutableInteractionSource() },
         indication = null,
         enabled = enabled,
         onClick = {
-            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            if (hapticEnabled) {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            }
             onClick()
         }
     )
 }
 
 @Composable
-fun DynamicIsland(
-    status: String,
-    icon: ImageVector,
-    modifier: Modifier = Modifier.statusBarsPadding()
-) {
-    Box(
-        modifier = modifier
-            .padding(top = 8.dp)
-            .height(36.dp)
-            .widthIn(min = 120.dp)
-            .clip(CircleShape)
-            .background(DeepBlack)
-            .padding(horizontal = 12.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(16.dp)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = status,
-                color = Color.White,
-                style = Typography.labelSmall,
-                fontWeight = FontWeight.Bold
-            )
-        }
-    }
-}
-@Composable
 fun ConfettiSystem(trigger: Boolean) {
     if (!trigger) return
-    
     val particles = remember { List(40) { ConfettiParticle() } }
     val infiniteTransition = rememberInfiniteTransition(label = "confetti")
     val progress by infiniteTransition.animateFloat(
@@ -443,12 +562,11 @@ fun ConfettiSystem(trigger: Boolean) {
 
     Canvas(modifier = Modifier.fillMaxSize()) {
         particles.forEach { particle ->
-            // Physics-based path (gravity simulation)
             val canvasWidth = size.width
             val y = (particle.startY + (particle.speedY * progress * 1500) + (0.5f * 9.8f * progress * progress * 500)).toFloat()
             val x = (particle.startX * canvasWidth + (particle.speedX * progress * 800)).toFloat()
             val rotation = particle.rotationSpeed * progress * 360f
-            
+
             if (y < size.height) {
                 rotate(rotation, Offset(x, y)) {
                     drawRect(
@@ -467,6 +585,45 @@ private class ConfettiParticle {
     val startY = -50f
     val speedX = ((-200..200).random() / 100f)
     val speedY = ((200..600).random() / 100f)
-    val color = listOf(PrimaryOrange, SecondaryAmber, SuccessGreen, TertiaryGold).random().copy(alpha = 0.8f)
+    val color = listOf(PrimaryBlue, SecondaryCyan, AccentIndigo, SuccessGreen, ErrorRed).random().copy(alpha = 0.8f)
     val rotationSpeed = ((-5..5).random()).toFloat()
+}
+
+@Composable
+fun StatCard(
+    label: String,
+    value: String,
+    icon: ImageVector? = null,
+    color: Color = PrimaryBlue,
+    modifier: Modifier = Modifier
+) {
+    ClayPanel(
+        modifier = modifier,
+        shape = RoundedCornerShape(24.dp),
+        elevation = 8.dp,
+        backgroundColor = MaterialTheme.colorScheme.surface
+    ) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            if (icon != null) {
+                Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+            Text(
+                text = value,
+                style = MaterialTheme.typography.displaySmall.copy(fontSize = 22.sp),
+                color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.Black
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = label.uppercase(),
+                style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.sp),
+                color = color,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
 }
